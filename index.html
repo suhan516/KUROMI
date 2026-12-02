@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>酷洛米每日收支記帳本 💜</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --purple-light: #f3e8ff;
+      --purple-mid: #d8b4fe;
+      --purple-dark: #7e22ce;
+      --pink-accent: #f472b6;
+      --black-ink: #1f2937;
+      --gray-border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: #faf7ff;
+      color: var(--black-ink);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--bg-color);
+      border: 3px solid var(--black-ink);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 6px 6px 0px var(--purple-mid);
+    }
+
+    /* 標題區 */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 1px;
+      color: var(--black-ink);
+    }
+
+    .header .sub {
+      font-size: 0.9rem;
+      color: var(--purple-dark);
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--black-ink);
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+
+    /* 頂部日期與預算列 */
+    .top-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: #fff;
+      border: 2px dashed var(--purple-dark);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+
+    .top-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .top-item input {
+      border: none;
+      border-bottom: 2px solid var(--purple-mid);
+      padding: 4px 6px;
+      font-size: 0.95rem;
+      width: 100%;
+      outline: none;
+      background: transparent;
+    }
+
+    .top-item input:focus {
+      border-bottom-color: var(--purple-dark);
+    }
+
+    /* 區塊卡片 */
+    .section-card {
+      border: 2px solid var(--black-ink);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      background: #fff;
+    }
+
+    .section-header {
+      background: var(--purple-light);
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      border-bottom: 2px solid var(--black-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-add {
+      background: var(--black-ink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--purple-dark);
+    }
+
+    /* 表格設計（加大格子） */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--gray-border);
+      border-right: 1px solid var(--gray-border);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #faf5ff;
+      font-size: 0.9rem;
+      color: var(--black-ink);
+    }
+
+    td input, td select {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 0.95rem;
+      background: transparent;
+      outline: none;
+    }
+
+    td input:focus, td select:focus {
+      background: #faf5ff;
+      border-color: var(--purple-mid);
+    }
+
+    /* 加寬購買項目與備註欄 */
+    .col-no { width: 48px; }
+    .col-item { min-width: 180px; text-align: left; }
+    .col-cat { width: 125px; }
+    .col-amt { width: 110px; }
+    .col-note { min-width: 140px; }
+    .col-del { width: 44px; border-right: none; }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .btn-del:hover {
+      color: #ef4444;
+    }
+
+    .section-footer {
+      padding: 10px 16px;
+      text-align: right;
+      font-weight: bold;
+      background: #fff;
+      font-size: 1rem;
+    }
+
+    /* 底部結餘與備忘 */
+    .summary-box {
+      border: 2px solid var(--black-ink);
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: var(--purple-light);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .summary-numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 1.05rem;
+    }
+
+    .highlight {
+      color: var(--purple-dark);
+      font-size: 1.15rem;
+    }
+
+    .notes-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .notes-box textarea {
+      width: 100%;
+      border: 2px dashed var(--purple-mid);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 64px;
+      outline: none;
+    }
+
+    .notes-box textarea:focus {
+      border-color: var(--purple-dark);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--black-ink);
+      border: 2px solid var(--black-ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--purple-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">😈 KUROMI DAILY LEDGER 🖤</div>
+      <h1>酷洛米 每日收支記帳本</h1>
+      <div class="sub">✨ 好好記帳，每天都要開開心心 💜</div>
+    </div>
+
+    <!-- 日期與預算 -->
+    <div class="top-bar">
+      <div class="top-item">
+        <span>📅 日期：</span>
+        <input type="date" id="recordDate" />
+      </div>
+      <div class="top-item">
+        <span>🎯 今日預算：$</span>
+        <input type="number" id="dailyBudget" placeholder="0" min="0" />
+      </div>
+      <div class="top-item">
+        <span>💰 預算剩餘：</span>
+        <span id="budgetLeft" class="highlight">$0</span>
+      </div>
+    </div>
+
+    <!-- 收入區塊 -->
+    <div class="section-card">
+      <div class="section-header">
+        <span>👑 收入 INCOME</span>
+        <button class="btn-add" onclick="addRow('income')">＋ 新增收入</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-no">#</th>
+              <th class="col-item">收入項目 / 來源</th>
+              <th class="col-cat">類別</th>
+              <th class="col-amt">金額 ($)</th>
+              <th class="col-note">備註</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="incomeBody"></tbody>
+        </table>
+      </div>
+      <div class="section-footer">
+        收入合計：<span id="incomeTotal" class="highlight">$0</span>
+      </div>
+    </div>
+
+    <!-- 支出區塊 -->
+    <div class="section-card">
+      <div class="section-header">
+        <span>🛍️ 支出 EXPENSES</span>
+        <button class="btn-add" onclick="addRow('expense')">＋ 新增支出</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-no">#</th>
+              <th class="col-item">購買項目 / 內容</th>
+              <th class="col-cat">類別</th>
+              <th class="col-amt">金額 ($)</th>
+              <th class="col-note">備註</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="expenseBody"></tbody>
+        </table>
+      </div>
+      <div class="section-footer">
+        支出合計：<span id="expenseTotal" class="highlight">$0</span>
+      </div>
+    </div>
+
+    <!-- 本日結餘 -->
+    <div class="summary-box">
+      <div class="summary-numbers">
+        <span>總收入：<strong id="sumIncome">$0</strong></span>
+        <span>－ 總支出：<strong id="sumExpense">$0</strong></span>
+        <span>＝ 本日結餘：<strong id="netBalance" class="highlight">$0</strong></span>
+      </div>
+      <span>今天也辛苦了！💜</span>
+    </div>
+
+    <!-- 小備忘 -->
+    <div class="notes-box">
+      <label for="dailyNote"><strong>💡 今日小備忘：</strong></label>
+      <textarea id="dailyNote" placeholder="寫下今天的心得或花費提醒..."></textarea>
+    </div>
+
+    <!-- 功能按鈕 -->
+    <div class="actions">
+      <button class="btn-secondary" onclick="exportCSV()">📥 匯出今日明細 (CSV)</button>
+      <button class="btn-secondary" onclick="clearToday()">🗑️ 清空今日紀錄</button>
+    </div>
+  </div>
+
+  <script>
+    const dateInput = document.getElementById('recordDate');
+    const budgetInput = document.getElementById('dailyBudget');
+    const noteInput = document.getElementById('dailyNote');
+
+    // 設定預設為今天日期
+    const todayStr = new Date().toISOString().split('T')[0];
+    dateInput.value = todayStr;
+
+    const incomeCategories = ['薪水', '兼職/打工', '獎金/紅包', '其他'];
+    const expenseCategories = ['餐飲', '飲料', '交通', '購物', '娛樂', '日用品', '其他'];
+
+    function getStorageKey() {
+      return `kuromi_ledger_${dateInput.value}`;
+    }
+
+    function createRowHTML(type, index, data = {}) {
+      const categories = type === 'income' ? incomeCategories : expenseCategories;
+      const options = categories.map(c => 
+        `<option value="${c}" ${data.category === c ? 'selected' : ''}>${c}</option>`
+      ).join('');
+
+      const placeholderItem = type === 'income' ? '例如：本薪、打工薪水...' : '輸入購買商品或消費內容...';
+
+      return `
+        <tr>
+          <td class="row-num">${index + 1}</td>
+          <td class="col-item"><input type="text" class="item-input" value="${data.item || ''}" placeholder="${placeholderItem}" oninput="saveAndCalc()"></td>
+          <td class="col-cat"><select class="cat-input" onchange="saveAndCalc()">${options}</select></td>
+          <td class="col-amt"><input type="number" class="amt-input" value="${data.amount || ''}" placeholder="0" min="0" oninput="saveAndCalc()"></td>
+          <td class="col-note"><input type="text" class="note-input" value="${data.note || ''}" placeholder="備註..." oninput="saveAndCalc()"></td>
+          <td class="col-del"><button class="btn-del" onclick="deleteRow(this)" title="刪除">✕</button></td>
+        </tr>
+      `;
+    }
+
+    function addRow(type, data = {}) {
+      const tbody = document.getElementById(type === 'income' ? 'incomeBody' : 'expenseBody');
+      const index = tbody.children.length;
+      tbody.insertAdjacentHTML('beforeend', createRowHTML(type, index, data));
+      saveAndCalc();
+    }
+
+    function deleteRow(btn) {
+      const tr = btn.closest('tr');
+      const tbody = tr.parentElement;
+      tr.remove();
+      // 重新編號
+      Array.from(tbody.children).forEach((row, idx) => {
+        row.querySelector('.row-num').textContent = idx + 1;
+      });
+      saveAndCalc();
+    }
+
+    function extractRows(tbodyId) {
+      const rows = document.getElementById(tbodyId).children;
+      return Array.from(rows).map(tr => ({
+        item: tr.querySelector('.item-input').value,
+        category: tr.querySelector('.cat-input').value,
+        amount: tr.querySelector('.amt-input').value,
+        note: tr.querySelector('.note-input').value
+      }));
+    }
+
+    function saveAndCalc() {
+      const incomes = extractRows('incomeBody');
+      const expenses = extractRows('expenseBody');
+      const budget = Number(budgetInput.value) || 0;
+
+      const totalInc = incomes.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const totalExp = expenses.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const net = totalInc - totalExp;
+      const budgetLeft = budget - totalExp;
+
+      document.getElementById('incomeTotal').textContent = `$${totalInc.toLocaleString()}`;
+      document.getElementById('expenseTotal').textContent = `$${totalExp.toLocaleString()}`;
+      document.getElementById('sumIncome').textContent = `$${totalInc.toLocaleString()}`;
+      document.getElementById('sumExpense').textContent = `$${totalExp.toLocaleString()}`;
+      document.getElementById('netBalance').textContent = `$${net.toLocaleString()}`;
+      document.getElementById('budgetLeft').textContent = budget > 0 ? `$${budgetLeft.toLocaleString()}` : '$0';
+
+      const payload = {
+        budget: budgetInput.value,
+        note: noteInput.value,
+        incomes,
+        expenses
+      };
+      localStorage.setItem(getStorageKey(), JSON.stringify(payload));
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(getStorageKey());
+      const incomeBody = document.getElementById('incomeBody');
+      const expenseBody = document.getElementById('expenseBody');
+      incomeBody.innerHTML = '';
+      expenseBody.innerHTML = '';
+
+      if (raw) {
+        const data = JSON.parse(raw);
+        budgetInput.value = data.budget || '';
+        noteInput.value = data.note || '';
+        (data.incomes || []).forEach(r => addRow('income', r));
+        (data.expenses || []).forEach(r => addRow('expense', r));
+      } else {
+        budgetInput.value = '';
+        noteInput.value = '';
+        // 預設給2格收入（第1格預設薪水）、6格支出（方便多樣商品紀錄）
+        addRow('income', { category: '薪水' });
+        addRow('income', { category: '其他' });
+        for (let i = 0; i < 6; i++) addRow('expense');
+      }
+      saveAndCalc();
+    }
+
+    function clearToday() {
+      if (confirm(`確定要清空 ${dateInput.value} 的所有紀錄嗎？`)) {
+        localStorage.removeItem(getStorageKey());
+        loadData();
+      }
+    }
+
+    function exportCSV() {
+      const incomes = extractRows('incomeBody').filter(r => r.item || r.amount);
+      const expenses = extractRows('expenseBody').filter(r => r.item || r.amount);
+      let csv = '\uFEFF日期,收支類型,項目,類別,金額,備註\n';
+      incomes.forEach(r => {
+        csv += `${dateInput.value},收入,"${r.item}",${r.category},${r.amount || 0},"${r.note}"\n`;
+      });
+      expenses.forEach(r => {
+        csv += `${dateInput.value},支出,"${r.item}",${r.category},${r.amount || 0},"${r.note}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `酷洛米記帳_${dateInput.value}.csv`;
+      link.click();
+    }
+
+    dateInput.addEventListener('change', loadData);
+    budgetInput.addEventListener('input', saveAndCalc);
+    noteInput.addEventListener('input', saveAndCalc);
+
+    // 初始化
+    loadData();
+  </script>
+</body>
+</html>
